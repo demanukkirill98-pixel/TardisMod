@@ -1,0 +1,30 @@
+name: Build Sonic Plus
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+      - name: Unpack sources
+        run: unzip -o sonicplus-source.zip
+      - name: Download TARDIS Mod from release "libs"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download libs --repo "$GITHUB_REPOSITORY" --pattern '*.jar' --output sonicplus/libs/Tardis-Mod-1.5.4.jar
+      - name: Build
+        working-directory: sonicplus
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonicplus-jar
+          path: sonicplus/build/libs/*.jar
